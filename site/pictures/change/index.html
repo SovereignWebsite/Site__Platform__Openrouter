@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://openrouter.ai; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change a picture of your own</title>
+<meta name="description" content="Choose a picture, say what should be different, press once. You pay for each picture on your own OpenRouter account. An unofficial page.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRouter">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://openrouter.platform.sovereignweb.site/pictures/change/">
+<meta property="og:title" content="Change a picture of your own">
+<meta property="og:description" content="Choose a picture, say what should be different, press once. You pay for each picture on your own OpenRouter account. An unofficial page.">
+<meta property="og:image" content="https://openrouter.platform.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRouter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Change a picture of your own">
+<meta name="twitter:description" content="Choose a picture, say what should be different, press once. You pay for each picture on your own OpenRouter account. An unofficial page.">
+<meta name="twitter:image" content="https://openrouter.platform.sovereignweb.site/assets/share/card-1200x630.jpg">
+<link rel="canonical" href="https://openrouter.platform.sovereignweb.site/pictures/change/">
+<link rel="stylesheet" href="/chat/chat.css">
+<link rel="stylesheet" href="/pictures/pictures.css">
+<link rel="stylesheet" href="/pictures/change/change.css">
+<script type="module" src="/pictures/change/change.mjs"></script>
+</head>
+<body>
+<main>
+<p class="small">Labs. An unofficial page, not made or endorsed by OpenRouter.</p>
+<h1>Change a picture of your own</h1>
+<p>Choose a picture, and say what should be different. You pay for each picture that is made, and see the price before. <a href="/guide/">New to OpenRouter? Start with the guide</a>.</p>
+<div id="work">
+<section id="form" aria-label="What to change" hidden>
+<div id="drop"><label for="file" class="button main" id="choose">Choose a picture</label><input type="file" id="file" accept="image/png,image/jpeg,image/webp"><p class="small" id="hint">Or drop one here, or paste it. It stays in your browser until you press the button below.</p></div>
+<div id="after" hidden>
+<label for="words">What should be different?</label>
+<textarea id="words" rows="3" aria-describedby="who"></textarea>
+<div id="examples" role="group" aria-label="Examples to begin with"></div>
+<details id="more"><summary><span id="chosen"></span></summary><fieldset id="models"></fieldset></details>
+<p id="who"></p>
+<button type="button" id="go" class="main" aria-describedby="price">Change the picture</button>
+<p id="price" class="small"></p>
+</div>
+<div id="says"></div>
+<div id="account"></div>
+</section>
+<section id="result" aria-label="Your pictures"><div id="made"></div><div id="given"></div>
+<div id="empty"><h2>Good to know</h2>
+<ul>
+<li>Say what should change, and only that. The model is told to keep the rest, but it draws the whole picture anew: look at faces, hands and words</li>
+<li>Your picture goes to the company of the model when you press, and not before. So no passports, no letters, and nobody who would not want it</li>
+<li>The place and the camera that a phone writes into a photo are taken out before it is sent</li>
+<li>Your own file is never changed. What comes back is a new one</li>
+</ul></div></section>
+</div>
+<noscript><p>This page needs JavaScript: it asks OpenRouter straight from your browser.</p></noscript>
+</main>
+<footer>
+<p class="small">Your browser asks OpenRouter directly, with no server of ours between. We keep nothing: a picture that you do not save is gone when you close the page. OpenRouter counts the requests of this page as one app, in numbers that everybody can see.</p>
+<p class="small"><a href="/labs/">Labs</a> · <a href="/pictures/">Make a new picture</a> · <a href="/guide/">The guide</a> · <a href="/api/">The code behind this page</a></p>
+</footer>
+</body>
+</html>

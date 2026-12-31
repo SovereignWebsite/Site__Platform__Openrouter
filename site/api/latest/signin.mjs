@@ -1,2 +1,2 @@
-/* signin.mjs, the newest version: now v0.2.0. A page that touches a key uses the address of one version. */
-export * from '/api/v0/v0.2/v0.2.0/signin.mjs'
+/* signin.mjs, the newest version: now v0.3.0. A page that touches a key uses the address of one version. */
+export * from '/api/v0/v0.3/v0.3.0/signin.mjs'

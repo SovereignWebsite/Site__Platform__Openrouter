@@ -1,6 +1,10 @@
 {
-  "current": "v0.2.0",
+  "current": "v0.3.0",
   "releases": [
+    {
+      "release": "v0.3.0",
+      "base": "/api/v0/v0.3/v0.3.0/"
+    },
     {
       "release": "v0.2.0",
       "base": "/api/v0/v0.2/v0.2.0/"

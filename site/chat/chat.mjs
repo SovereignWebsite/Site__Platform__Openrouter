@@ -17,7 +17,7 @@ const HIDES = { key: 'a key', link: 'a link with a secret in it', words: 'the wo
 
 let key = null, info = null, manage = null, spent = 0, unsure = false, list = [], read = 0, model = null, turns = [], busy = null
 
-const top = el('header', {}, p('An unofficial page. Not made or endorsed by OpenRouter.', 'small'), el('h1', { textContent: 'Chat on your own OpenRouter account' }))
+const top = el('header', {}, p('Labs. An unofficial page, not made or endorsed by OpenRouter.', 'small'), el('h1', { textContent: 'Chat on your own OpenRouter account' }))
 const door = el('section', { id: 'door' }), pick = el('section', { id: 'pick' }), log = el('section', { id: 'log', ariaLabel: 'The chat' }), foot = el('section', { id: 'foot' }), note = p('', 'note'); note.setAttribute('role', 'status')
 const tell = text => { note.textContent = text }
 
