@@ -6,6 +6,8 @@ import { readFileSync, existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { offers, OURS } from '../site/api/v0/v0.1/v0.1.0/models.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
+/** Waits until fn is true in the page. Not page.waitForFunction: in the Playwright of the pipeline it needs eval, which the policy of our pages refuses. */
+const until = async (page, fn, arg) => { for (const end = Date.now() + 10000; ;) { if (await page.evaluate(fn, arg)) return; if (Date.now() > end) throw new Error('waited 10 seconds for: ' + fn); await page.waitForTimeout(50) } }
 const HERE = 'https://chat.example', SITE = new URL('../site/', import.meta.url), KEY = 'sk-or-' + 'made-up-for-a-test-0001', TYPES = { html: 'text/html', mjs: 'text/javascript', css: 'text/css', json: 'application/json' }, HASH = createHash('sha256').update(KEY).digest('hex')
 let browser; before(async () => { browser = await chromium.launch() }); after(() => browser.close())
 const sse = (...list) => list.map(o => `data: ${JSON.stringify(o)}\n\n`).join('') + 'data: [DONE]\n\n', words = (content, cost = 0.0012, finish_reason = 'stop') => sse({ choices: [{ delta: { content } }] }, { choices: [{ delta: {}, finish_reason }], usage: { cost } })
@@ -28,7 +30,7 @@ async function open({ info = { limit: 1, limit_remaining: 1, expires_at: day() }
     })
     const page = await context.newPage(); page.on('pageerror', e => faults.push(String(e))); page.on('console', m => { if (m.type() === 'error' && !/status of [45]/.test(m.text())) faults.push(m.text()) }); await page.goto(framed ? 'https://other.example/' : `${HERE}/chat/`)
     const chats = () => asked.filter(a => a.url.endsWith('completions')), enter = async () => { await page.getByRole('button', { name: 'Sign in with OpenRouter' }).click(); await page.getByText('Signed in.').waitFor() }, choose = async m => { await page.getByRole('button', { name: 'Change' }).click(); await page.getByRole('radio', { name: m.name }).check(); await page.getByRole('button', { name: 'Use this one' }).click() }, ask = async t => { await page.locator('#ask').fill(t); await page.locator('#ask').press('Enter') }
-    return { context, page, asked, chats, faults, state, enter, choose, ask, ready: enter, text: () => page.locator('body').innerText(), done: n => page.waitForFunction(n => document.querySelectorAll('article').length === n && document.querySelector('#go')?.textContent === 'Ask', n), end: () => context.close() }
+    return { context, page, asked, chats, faults, state, enter, choose, ask, ready: enter, text: () => page.locator('body').innerText(), done: n => until(page, n => document.querySelectorAll('article').length === n && document.querySelector('#go')?.textContent === 'Ask', n), end: () => context.close() }
 }
 const everywhere = page => page.evaluate(() => document.documentElement.outerHTML + JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, location.href, [...document.querySelectorAll('input,textarea')].map(x => x.value)]))
 

@@ -5,6 +5,8 @@ import { readFileSync, existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { PICTURES, KINDS, SHAPES, wording, picture, about } from '../site/api/v0/v0.2/v0.2.0/pictures.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
+/** Waits until fn is true in the page. Not page.waitForFunction: in the Playwright of the pipeline it needs eval, which the policy of our pages refuses. */
+const until = async (page, fn, arg) => { for (const end = Date.now() + 10000; ;) { if (await page.evaluate(fn, arg)) return; if (Date.now() > end) throw new Error('waited 10 seconds for: ' + fn); await page.waitForTimeout(50) } }
 const HERE = 'https://pictures.example', SITE = new URL('../site/', import.meta.url), KEY = 'sk-or-' + 'made-up-for-a-test-0002', TYPES = { html: 'text/html', mjs: 'text/javascript', css: 'text/css', webp: 'image/webp' }, [CHEAP, NEW, DEAR] = PICTURES
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', SVG = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>').toString('base64'), good = (cost = 0.039, b64_json = PNG) => ({ created: 1, data: [{ b64_json, media_type: 'image/svg+xml' }], usage: { cost } })
 let browser; before(async () => { browser = await chromium.launch() }); after(() => browser.close())
@@ -23,7 +25,7 @@ async function open({ info = { limit: 2, limit_remaining: 2, expires_at: day() }
     })
     const page = await context.newPage(); page.on('dialog', d => d.accept()); page.on('pageerror', e => faults.push(String(e))); page.on('console', m => { if (m.type() === 'error' && !/status of [45]/.test(m.text())) faults.push(m.text()) }); await page.goto(framed ? 'https://other.example/' : `${HERE}/pictures/`)
     const go = page.locator('#go'), says = t => page.locator('#says', { hasText: t }).waitFor()
-    return { context, page, asked, faults, held, go, says, drawn: () => asked.filter(a => a.url.endsWith('/images')), write: t => page.locator('#words').fill(t), cards: n => page.waitForFunction(n => document.querySelectorAll('#made img').length === n && document.querySelector('#go').textContent !== 'Stop', n), end: () => context.close() }
+    return { context, page, asked, faults, held, go, says, drawn: () => asked.filter(a => a.url.endsWith('/images')), write: t => page.locator('#words').fill(t), cards: n => until(page, n => document.querySelectorAll('#made img').length === n && document.querySelector('#go').textContent !== 'Stop', n), end: () => context.close() }
 }
 const call = (json, more = {}) => picture({ key: KEY, model: CHEAP, prompt: 'x', ratio: '16:9', fetch: async (...a) => { call.last = a; return typeof json === 'function' ? json(...a) : Response.json(json, more) } })
 
@@ -49,7 +51,7 @@ test('the first press signs in and makes the picture: who, what it keeps and the
     const all = await v.page.evaluate(() => document.documentElement.outerHTML + JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, location.href])); assert.ok(!all.includes(KEY)); assert.deepEqual([...new Set(v.asked.map(a => new URL(a.url).origin))], ['https://openrouter.ai']); assert.deepEqual(v.faults, []); await v.end()
 })
 test('a second press costs nothing: while one is made there is one request, and the button stops it', async () => {
-    const v = await open({ answers: ['wait', good()] }); await v.write('A fox'); await v.go.click(); await v.page.waitForFunction(() => document.querySelector('.wait')); await v.page.locator('#words').press('Control+Enter'); await v.page.waitForTimeout(150); assert.equal(v.drawn().length, 1); assert.equal(await v.go.innerText(), 'Stop'); await v.go.click(); await v.says('You stopped this. We do not know what it cost'); assert.match(await v.page.locator('#account').innerText(), /At most/); assert.equal(await v.page.locator('#words').inputValue(), 'A fox'); assert.ok(await v.page.locator('#empty').isVisible()); await v.go.click(); await v.cards(1); assert.equal(v.drawn().length, 2); await v.end()
+    const v = await open({ answers: ['wait', good()] }); await v.write('A fox'); await v.go.click(); await until(v.page, () => !!document.querySelector('.wait')); await v.page.locator('#words').press('Control+Enter'); await v.page.waitForTimeout(150); assert.equal(v.drawn().length, 1); assert.equal(await v.go.innerText(), 'Stop'); await v.go.click(); await v.says('You stopped this. We do not know what it cost'); assert.match(await v.page.locator('#account').innerText(), /At most/); assert.equal(await v.page.locator('#words').inputValue(), 'A fox'); assert.ok(await v.page.locator('#empty').isVisible()); await v.go.click(); await v.cards(1); assert.equal(v.drawn().length, 2); await v.end()
 })
 test('the same words with another model: its price and its company stand there first, and both pictures stay', async () => {
     const v = await open({ answers: [good(), good(0.18)] }); await v.page.getByRole('button', { name: 'How bread is made' }).click(); assert.match(await v.page.locator('#hint').innerText(), /steps/); await v.go.click(); await v.cards(1); await v.page.getByText('The same words with another model').click(); assert.match(await v.page.locator('#made details').first().innerText(), /GPT-5\.4 Image 2, about 18 cents\s+Goes to OpenAI\. OpenAI is not on the list/)
