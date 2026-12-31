@@ -18,7 +18,7 @@ const EXAMPLES = [
 ]
 const FAULTS = { key: 'OpenRouter does not accept the key any more. It may have ended. Press again to sign in.', refused: 'This was refused, by OpenRouter or by the model. Often it is about what the words ask for. Change them, and try again.', request: 'OpenRouter could not take this for this model. Try another model.', rate: 'Too many pictures just now. Wait a little, and try again.', late: 'No picture came in time. It may still cost something.', down: 'The model did not work just now. Try again, or another model.', network: 'OpenRouter could not be reached.', cut: 'The connection broke before the picture was here. It may still have cost something.', answer: 'What came back is no picture that we can show.' }
 const HIDES = { key: 'a key', link: 'a link with a secret in it', words: 'the words of a backup', password: 'a password' }
-let key = null, info = null, manage = null, spent = 0, unsure = false, busy = null, unsaved = 0
+let key = null, info = null, manage = null, spent = 0, unsure = false, busy = null, unsaved = 0, total = 0, more = false          // total: what this page has spent since it was opened, with every key. more: and perhaps something that we do not know
 let kind = KINDS[0], shape = SHAPES[0], model = PICTURES[0]
 
 /** A group of choices as radio buttons: list of { id, name }. */
@@ -26,19 +26,25 @@ function choices(at, title, list, chosen, on, draw = x => [x.name]) {
     const name = at; $(at).replaceChildren(el('legend', { textContent: title }), el('div', { className: 'chips' }, ...list.map(x => el('label', {}, el('input', { type: 'radio', name, value: x.id, checked: x === chosen, onchange: () => on(x) }), el('span', {}, ...draw(x))))))
 }
 const pick = (at, x) => { for (const i of $(at).querySelectorAll('input')) i.checked = i.value === x.id }
+const so = () => !more ? cents(total) : total ? `at least ${cents(total)}` : 'something that we do not know'
+/** What a try cost, for this key and for the page. null: not known. */
+const paid = usd => { if (usd === null) unsure = more = true; else { spent += usd; total += usd } }
 function say() {
     $('hint').textContent = kind.hint; $('chosen').textContent = `${shape.name}, by ${model.name}, ${about(model)}. Change`; $('who').textContent = `Your words go to OpenRouter and to ${model.who}. ${model.keeps} So write nothing private.`
-    $('price').textContent = `One try costs ${about(model)}, ${model.seen}. Not each try is a good one.`
+    $('price').textContent = `One try costs ${about(model)}, ${model.seen}. Not each try is a good one.${total || more ? ` So far ${so()} on this page. With one more: ${more ? 'at least' : 'about'} ${cents(total + model.usd)}.` : ''}`
     const go = $('go'); go.textContent = busy ? 'Stop' : key ? 'Make the picture' : 'Sign in and make the picture'; go.classList.toggle('main', !busy)
     $('account').replaceChildren(...key ? [el('p', {}, el('strong', { textContent: 'Signed in. ' }), `${unsure ? 'At most ' : ''}$${Math.max(0, (info.left ?? info.limit) - spent).toFixed(2)} of $${info.limit.toFixed(2)} left on this key.`), button('Disconnect', () => { const at = manage; forget(); say(); tell('This page has forgotten the key.', at && away('End it at OpenRouter', at)); $('go').focus() })]
-        : [el('p', {}, `The first time, a window of OpenRouter opens. You pay there, from your own credit. We ask for a key with a limit of $${LIMIT} that ends after one day. `, el('a', { href: '/guide/', textContent: 'No account yet? The guide shows how' }), '.')])
+        : [el('p', {}, `The first time, a window of OpenRouter opens. You pay there, from your own credit. We ask for a key with a limit of $${LIMIT} that ends after one day. `, el('a', { href: '/guide/', textContent: 'No account yet? The guide shows how' }), '.'), about_])
 }
 const tell = (text, ...more) => $('says').replaceChildren(...text ? [el('p', {}, text, ...more.filter(Boolean).flatMap(m => [' ', m]))] : [])
 function forget() { noSignIn(); busy?.abort(); key = info = null; spent = 0; unsure = false }
 
+/** For the first time that one signs in: credit and a key, in plain sentences. One element, so that it stays open while the page changes. */
+const about_ = el('details', { className: 'about' }, el('summary', { textContent: 'What is credit, and what is a key?' }), p('Credit is money that you put into your own account at OpenRouter. Each picture is paid from it. We never get it.'),
+    p(`A key lets this page use that credit. What it may spend: at most $${LIMIT}, for one day.`), p('Where it is kept: in the memory of this page. It is gone when you close the page.'), p('How to end it: Disconnect makes this page forget it, and shows the way to OpenRouter, where you end it for good. After one day it ends by itself.'))
 /** Signs in, at a press. true when there is a key that has a limit and an end. */
 async function enter() {
-    tell('Waiting for the window of OpenRouter…'); const got = await signIn({ limit: LIMIT, ends: ENDS, label: 'Make a picture', back: '/chat/back/' }); if (!got) { tell('You are not signed in, and nothing was made. Your words are still here.'); return false }
+    tell('Waiting for the window of OpenRouter…'); const got = await signIn({ limit: LIMIT, ends: ENDS, label: 'Make a picture', back: '/chat/back/' }); if (!got) { tell('You are not signed in, and nothing was made. Your words are still here. Did you pay something? Only if you put money into your account at OpenRouter. It is still there, and it is yours.'); return false }
     const at = await manageAt(got); let i = null; try { i = await keyInfo({ key: got }) } catch { /* below */ } const ends = Date.parse(i?.ends), no = unfit(i)
     if (no) { tell(no === 'use' ? 'This key is not made for asking models alone, so this page did not take it.' : i ? 'This page takes only a key that has a limit and an end. Press again, and leave both as they are.' : 'OpenRouter made a key, but did not say what limit it has. So this page did not take it.', away('End that key at OpenRouter', at)); return false }
     key = got; info = { ...i, ends }; manage = at; spent = 0; unsure = false; tell(''); note('signed-in'); return true
@@ -54,10 +60,10 @@ async function make(from) {
         const time = p('', 'small'), wait = el('div', { className: `wait ${job.shape.id}`, ariaHidden: 'true' }), began = Date.now(), tick = () => { time.textContent = `${job.model.name} is at work: ${Math.round((Date.now() - began) / 1000)} seconds.${job.model.seconds ? ` It took about ${job.model.seconds} when we measured.` : ''}` }
         card = el('article', {}, wait, time); tick(); clock = setInterval(tick, 1000); $('empty').hidden = true; $('made').prepend(card); card.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); tell(`${job.model.name} is making your picture.`); note('asked', job)
         const got = await picture({ key, model: job.model, prompt, ratio: job.shape.ratio, signal: mine.signal, title: 'Make a picture (unofficial)' })
-        if (got.stopped) { unsure = true; card.remove(); note('stopped', job); return tell('You stopped this. We do not know what it cost: some models finish the picture and charge for it.') }
-        if (got.usd === null) unsure = true; else spent += got.usd; show(card, job, got); note('made', job); tell('Your picture is here.')
+        if (got.stopped) { paid(null); card.remove(); note('stopped', job); return tell('You stopped this. We do not know what it cost: some models finish the picture and charge for it.') }
+        paid(got.usd); show(card, job, got); note('made', job); tell('Your picture is here.')
     } catch (e) {
-        card?.remove(); note('failed', job); if (e?.cost) spent += e.cost.usd; else if (['late', 'cut', 'answer'].includes(e?.code)) unsure = true
+        card?.remove(); note('failed', job); if (e?.cost) paid(e.cost.usd); else if (['late', 'cut', 'answer'].includes(e?.code)) paid(null)
         if (e?.code === 'credit') tell(info && (info.left ?? info.limit) - spent < job.model.usd ? 'The limit of this key is used. Disconnect, and sign in again for a new one.' : 'OpenRouter says that there is not enough credit in your account.', el('a', { href: '/guide/#credit', textContent: 'How to add credit' }))
         else { tell(FAULTS[e?.code] ?? 'Something went wrong in this page. Nothing more is sent.', e?.code === 'key' && manage && away('Your key at OpenRouter', manage)); if (e?.code === 'key') { key = info = null } }
     } finally { clearInterval(clock); if (busy === mine) busy = null; if (!$('made').children.length) $('empty').hidden = false; say() }

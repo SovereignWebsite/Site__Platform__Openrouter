@@ -15,3 +15,4 @@ dialog{border:0;padding:0;background:transparent;max-width:98vw;max-height:98vh}
 button.chip,.chips span,summary,.button{overflow-wrap:anywhere;max-width:100%}.chips label{max-width:100%}#account{flex-wrap:wrap}#account p{flex:1 1 12rem}.gallery{grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr))}#made .row p{flex-basis:100%}
 #made .row{flex-wrap:wrap}#made .row>button,#made .row>a{flex:none}#examples{align-items:center}button.chip{padding:.3rem .8rem}#words{min-height:7.5rem}#more{margin-top:.8rem;border:1px solid var(--line);border-radius:12px;padding:0 .9rem;background:var(--card)}#more[open]{padding-bottom:.9rem}#more fieldset{margin-top:.3rem}#kinds .chips span{padding:.45rem .75rem;font-size:.95rem}#who{font-size:.95rem}
 main.read{max-width:46rem}
+#account .about{flex-basis:100%;font-size:.95rem}#account .about p{margin:.2rem 0 .6rem}
