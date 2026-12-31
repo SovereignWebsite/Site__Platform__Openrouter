@@ -4,6 +4,7 @@ openrouter.platform.sovereignweb.site: What OpenRouter offers and how to use it,
 - `/chat/` signs a person in at OpenRouter, in their own account and with a small limit, and asks a model
 - `/api/v0/v0.1/v0.1.0/` the modules it is made of, one folder for each version; `/api/latest/` hands on the newest
 
+- `/labs/` lists the pages to try, and stands in the menu
 - `/pictures/` makes a picture or an infographic; `/guide/` shows a newcomer how to begin
 
 ## The rule of this address
