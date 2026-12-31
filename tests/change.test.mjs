@@ -62,3 +62,9 @@ test('a refused picture, a used limit, a key without a limit, a closed window an
 test('on a phone, light and dark, with large text and a wide font: no sideways scroll', async () => {
     for (const scheme of ['light', 'dark']) { const v = await open({ width: 320, scheme }); await give(v, await photo(v)); await v.go.waitFor(); await v.page.locator('#more summary').click(); await v.write('w'.repeat(200)); await v.go.click(); await v.cards(1); for (const font of ['', '"DejaVu Sans", Verdana, monospace']) for (const size of ['', '200%']) { await v.page.evaluate(([s, f]) => { document.documentElement.style.setProperty('font-size', s); document.body.style.fontFamily = f }, [size, font]); assert.ok(await v.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${scheme} ${size} ${font}`) } await v.end() }
 })
+test('Google by Google Cloud alone: whichever model is chosen, the request names no other route of Google, and those of others are as they were', async () => {
+    for (const m of PICTURES) {
+        const v = await open(); await give(v, Buffer.from(PNG, 'base64'), 'a.png', 'image/png'); await v.write('Make it blue'); await v.page.locator('#more summary').click(); await v.page.locator(`#models input[value="${m.id}"]`).check(); await v.go.click(); await v.cards(1)
+        const b = v.drawn()[0].body; assert.equal(b.model, m.id); assert.deepEqual(b.provider, { only: m.who === 'Google' ? ['google-vertex'] : m.at, data_collection: 'deny' }); assert.deepEqual(v.faults, []); await v.end()
+    }
+})

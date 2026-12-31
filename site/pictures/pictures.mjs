@@ -7,6 +7,8 @@ import { signIn, manageAt, stop as noSignIn } from '/api/v0/v0.2/v0.2.0/signin.m
 import { KINDS, SHAPES, PICTURES, wording, picture } from '/api/v0/v0.2/v0.2.0/pictures.mjs'
 import { look } from '/api/v0/v0.2/v0.2.0/look.mjs'
 import { note } from '/pictures/note.mjs'
+/* Google's models by Google Cloud alone. The terms of its other route, Google AI Studio, say "not for consumer use" (Issues__Send, #1157). The list is in a version of our API that is out, and that never changes: so the page takes the route out. */
+for (const m of PICTURES) m.at = m.at.filter(a => a !== 'google-ai-studio')
 const LIMIT = '2', ENDS = '1-day', $ = id => document.getElementById(id)
 const el = (tag, set = {}, ...inside) => { const e = Object.assign(document.createElement(tag), set); e.append(...inside); return e }, p = (text, className = '') => el('p', { className, textContent: text }), button = (text, onclick, className = 'plain') => el('button', { type: 'button', textContent: text, onclick, className }), away = (text, href) => el('a', { textContent: text, href, target: '_blank', rel: 'noopener noreferrer' })
 const cents = usd => usd < 0.01 ? 'less than 1 cent' : usd < 1 ? `${Math.round(usd * 100)} cent${Math.round(usd * 100) === 1 ? '' : 's'}` : `$${usd.toFixed(2)}`, about = m => `about ${cents(m.usd)}`

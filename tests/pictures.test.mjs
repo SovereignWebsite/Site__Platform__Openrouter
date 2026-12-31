@@ -53,6 +53,12 @@ test('the first press signs in and makes the picture: who, what it keeps and the
 test('a second press costs nothing: while one is made there is one request, and the button stops it', async () => {
     const v = await open({ answers: ['wait', good()] }); await v.write('A fox'); await v.go.click(); await until(v.page, () => !!document.querySelector('.wait')); await v.page.locator('#words').press('Control+Enter'); await v.page.waitForTimeout(150); assert.equal(v.drawn().length, 1); assert.equal(await v.go.innerText(), 'Stop'); await v.go.click(); await v.says('You stopped this. We do not know what it cost'); assert.match(await v.page.locator('#account').innerText(), /At most/); assert.equal(await v.page.locator('#words').inputValue(), 'A fox'); assert.ok(await v.page.locator('#empty').isVisible()); await v.go.click(); await v.cards(1); assert.equal(v.drawn().length, 2); await v.end()
 })
+test('Google by Google Cloud alone: whichever model is chosen, the request names no other route of Google, and those of others are as they were', async () => {
+    for (const m of PICTURES) {
+        const v = await open(); await v.write('A fox'); await v.page.locator('#more summary').click(); await v.page.locator(`#models input[value="${m.id}"]`).check(); await v.go.click(); await v.cards(1)
+        const b = v.drawn()[0].body; assert.equal(b.model, m.id); assert.deepEqual(b.provider, { only: m.who === 'Google' ? ['google-vertex'] : m.at, data_collection: 'deny' }); assert.deepEqual(v.faults, []); await v.end()
+    }
+})
 test('the same words with another model: its price and its company stand there first, and both pictures stay', async () => {
     const v = await open({ answers: [good(), good(0.18)] }); await v.page.getByRole('button', { name: 'How bread is made' }).click(); assert.match(await v.page.locator('#hint').innerText(), /steps/); await v.go.click(); await v.cards(1); await v.page.getByText('The same words with another model').click(); assert.match(await v.page.locator('#made details').first().innerText(), /GPT-5\.4 Image 2, about 18 cents\s+Goes to OpenAI\. OpenAI is not on the list/)
     await v.page.getByRole('button', { name: `${DEAR.name}, about` }).click(); await v.cards(2); const [a, b] = v.drawn().map(d => d.body); assert.equal(a.prompt, b.prompt); assert.deepEqual([a.aspect_ratio, b.model, b.provider.only], ['4:5', DEAR.id, DEAR.at]); assert.match(await v.page.locator('#account').innerText(), /\$1\.78 of/); await v.page.getByRole('button', { name: 'Take it away' }).first().click(); await v.cards(1); await v.end()
