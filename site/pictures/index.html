@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://openrouter.ai; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a picture or an infographic</title>
+<meta name="description" content="Write what you want to see, know the price, press once. With your own OpenRouter account, and no server of ours. An unofficial page.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRouter">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://openrouter.platform.sovereignweb.site/pictures/">
+<meta property="og:title" content="Make a picture or an infographic">
+<meta property="og:description" content="Write what you want to see, know the price, press once. With your own OpenRouter account, and no server of ours. An unofficial page.">
+<meta property="og:image" content="https://openrouter.platform.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRouter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Make a picture or an infographic">
+<meta name="twitter:description" content="Write what you want to see, know the price, press once. With your own OpenRouter account, and no server of ours. An unofficial page.">
+<meta name="twitter:image" content="https://openrouter.platform.sovereignweb.site/assets/share/card-1200x630.jpg">
+<link rel="canonical" href="https://openrouter.platform.sovereignweb.site/pictures/">
+<link rel="stylesheet" href="/chat/chat.css">
+<link rel="stylesheet" href="/pictures/pictures.css">
+<script type="module" src="/pictures/pictures.mjs"></script>
+</head>
+<body>
+<main>
+<p class="small">An unofficial page. Not made or endorsed by OpenRouter.</p>
+<h1>Make a picture or an infographic</h1>
+<p>Write what you want to see. You know the price before you press. <a href="/guide/">New to OpenRouter? Start with the guide</a>.</p>
+<div id="work">
+<section id="form" aria-label="Your picture" hidden>
+<label for="words">What do you want to see?</label>
+<textarea id="words" rows="5" aria-describedby="hint who"></textarea>
+<p id="hint" class="small"></p>
+<div id="examples" role="group" aria-label="Examples to begin with"></div>
+<fieldset id="kinds"></fieldset>
+<details id="more"><summary><span id="chosen"></span></summary>
+<fieldset id="shapes"></fieldset>
+<fieldset id="models"></fieldset>
+</details>
+<p id="who"></p>
+<button type="button" id="go" class="main" aria-describedby="price">Make the picture</button>
+<p id="price" class="small"></p>
+<div id="says"></div>
+<div id="account"></div>
+</section>
+<section id="result" aria-label="Your pictures">
+<div id="made"></div>
+<div id="empty">
+<h2>Made with these models</h2>
+<div class="gallery">
+<figure><img src="/pictures/example-1.webp" width="610" height="758" alt="A slide with the title Re-anchoring: keep an agent&#39;s rules alive, and a small boat whose anchor holds a folder with the word rules."><figcaption>Nano Banana 2.1, a slide. A picture cost about 4 cents.</figcaption></figure>
+<figure><img src="/pictures/example-2.webp" width="640" height="800" alt="An infographic with the title Choose the model by the job, not by the budget. It compares three models by price, speed and jobs."><figcaption>GPT-5.4 Image 2, from a text of 263 words. A picture cost about 18 cents.</figcaption></figure>
+</div>
+<p class="small">Both are from <a href="https://newsroom.sgit.ai/articles/the-infographic-bake-off.html">a comparison of the SGit newsroom</a> in October 2026. There, about half of the money went to pictures that were not good enough to use. So look at each one well: models invent numbers and misspell words.</p>
+</div>
+</section>
+</div>
+<dialog id="large" aria-label="The picture, large"><div id="large-picture"></div><button type="button" id="close">Close</button></dialog>
+<noscript><p>This page needs JavaScript: it asks OpenRouter straight from your browser.</p></noscript>
+</main>
+<footer>
+<p class="small">Your browser asks OpenRouter directly, with no server of ours between. Your words, your key and your pictures are not kept by us: a picture that you do not save is gone when you close the page. OpenRouter counts the requests of this page as one app, in numbers that everybody can see.</p>
+<p class="small"><a href="/guide/">The guide</a> · <a href="/chat/">Chat with a model</a> · <a href="/api/">The code behind this page</a></p>
+</footer>
+</body>
+</html>

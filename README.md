@@ -4,6 +4,8 @@ openrouter.platform.sovereignweb.site: What OpenRouter offers and how to use it,
 - `/chat/` signs a person in at OpenRouter, in their own account and with a small limit, and asks a model
 - `/api/v0/v0.1/v0.1.0/` the modules it is made of, one folder for each version; `/api/latest/` hands on the newest
 
+- `/pictures/` makes a picture or an infographic; `/guide/` shows a newcomer how to begin
+
 ## The rule of this address
 The key of a person is in the memory of `/chat/`. Any page of the same address could reach it. So **every page here** has the strict policy, no script but those on the list in `tests/gate.test.mjs`, no worker, and nothing from others. The tests run before each deploy and stop it. To loosen a rule, or to add a script, cl-1.security.semgrep reads it first.
 

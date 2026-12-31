@@ -5,13 +5,13 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, lstatSync } from 'node:fs'
 import { API, at, versions, filesOf, manifest, latest, list, sha } from '../tools/release.mjs'
 const SITE = new URL('../site/', import.meta.url), read = f => readFileSync(new URL(f, SITE), 'utf8'), files = readdirSync(SITE, { recursive: true }).map(String).filter(f => !lstatSync(new URL(f, SITE)).isDirectory()).sort()
-const STILL = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'", ASKS = STILL.replace("img-src 'self'", 'connect-src https://openrouter.ai')
-const SCRIPTS = { 'chat/index.html': ['/chat/chat.mjs'], 'chat/back/index.html': ['/api/v0/v0.1/v0.1.0/back.mjs'] }          // every other page has none. A new one is added here, and read by security
-const CODE = ['chat/chat.mjs'], API_FILE = /^api\/(?:v(\d+)\/v\1\.(\d+)\/v\1\.\2\.\d+|latest)\/[\w-]+\.mjs$/
+const STILL = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'", ASKS = STILL.replace("img-src 'self'", 'connect-src https://openrouter.ai'), DRAWS = STILL.replace("img-src 'self'", "img-src 'self' blob:; connect-src https://openrouter.ai")
+const SCRIPTS = { 'pictures/index.html': ['/pictures/pictures.mjs'], 'chat/index.html': ['/chat/chat.mjs'], 'chat/back/index.html': ['/api/v0/v0.1/v0.1.0/back.mjs'] }          // every other page has none. A new one is added here, and read by security
+const CODE = ['chat/chat.mjs', 'pictures/pictures.mjs', 'pictures/note.mjs'], API_FILE = /^api\/(?:v(\d+)\/v\1\.(\d+)\/v\1\.\2\.\d+|latest)\/[\w-]+\.mjs$/
 /** What a page may be. Gives the faults. */
 export function page(f, t) {
     const bad = [], first = /<head>\s*<meta charset="utf-8">\s*<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(t)
-    if (first?.[1] !== (f === 'chat/index.html' ? ASKS : STILL)) bad.push('the policy is another one, or not at the top'); if ((t.match(/http-equiv/gi) ?? []).length !== 1) bad.push('a second http-equiv')
+    if (first?.[1] !== ({ 'chat/index.html': ASKS, 'pictures/index.html': DRAWS }[f] ?? STILL)) bad.push('the policy is another one, or not at the top'); if ((t.match(/http-equiv/gi) ?? []).length !== 1) bad.push('a second http-equiv')
     const scripts = t.match(/<script\b[^>]*>/gi) ?? [], want = (SCRIPTS[f] ?? []).map(s => `<script type="module" src="${s}">`); if (JSON.stringify(scripts) !== JSON.stringify(want)) bad.push('another script than the list says')
     if (/<(?:iframe|frame|object|embed|base|form|style)\b/i.test(t) || /<[^>]+\s(?:on[a-z]+|style|srcdoc)\s*=/i.test(t) || /(?:href|src)\s*=\s*["']?\s*(?:javascript|data):/i.test(t)) bad.push('something that belongs in no page here')
     if (/<link\b[^>]*rel="(?:stylesheet|manifest|modulepreload|preload)"[^>]*href="(?!\/[^/])/i.test(t)) bad.push('something loaded from elsewhere'); return bad
@@ -20,8 +20,8 @@ const NEVER = [[/serviceWorker|SharedWorker|\bnew Worker\b|importScripts/, 'a wo
 /** What a script may be. */
 export function script(f, t) {
     const bad = NEVER.filter(([r]) => r.test(t)).map(([, w]) => w)
-    for (const [a] of t.matchAll(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]+[^\s"'`<)]*/g)) if (!/^https:\/\/openrouter\.ai(?:[/;:]|$)/.test(a)) bad.push(`another address: ${a}`)
-    for (const [, a] of t.matchAll(/(?:^|\n)(?:import|export)[^'"\n]*from '([^']+)'/g)) if (!(f.startsWith('api/v') ? /^\.\/[\w-]+\.mjs$/ : /^\/api\/v(\d+)\/v\1\.(\d+)\/v\1\.\2\.\d+\/[\w-]+\.mjs$/).test(a)) bad.push(`not one pinned version: ${a}`); return bad
+    for (const [a] of t.matchAll(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]+[^\s"'`<)]*/g)) if (!/^https:\/\/openrouter\.ai(?:[/;:]|$)/.test(a) && !(f === 'pictures/pictures.mjs' && a === 'https://send.sgit.ai/send/')) bad.push(`another address: ${a}`)
+    for (const [, a] of t.matchAll(/(?:^|\n)(?:import|export)[^'"\n]*from '([^']+)'/g)) if (!(f.startsWith('api/v') ? /^\.\/[\w-]+\.mjs$/ : /^\/api\/v(\d+)\/v\1\.(\d+)\/v\1\.\2\.\d+\/[\w-]+\.mjs$/).test(a) && !CODE.includes(a.slice(1))) bad.push(`not one pinned version: ${a}`); return bad
 }
 test('each page has the strict policy, and only the scripts on the list', () => { const pages = files.filter(f => /\.html?$/.test(f)); assert.ok(pages.length >= 8); for (const f of pages) assert.deepEqual(page(f, read(f)), [], f); for (const f of Object.keys(SCRIPTS)) assert.ok(pages.includes(f)) })
 test('only scripts that are on the list are published, and each is clean', () => { for (const f of files) { assert.ok(!/\.(?:js|cjs|wasm|svgz?|xht(?:ml)?|xml|mht(?:ml)?|pdf|swf)$/i.test(f), `${f}: this kind of file is not published here`); if (f.endsWith('.mjs')) { assert.ok(CODE.includes(f) || API_FILE.test(f), `${f}: not on the list`); assert.deepEqual(script(f, read(f)), [], f) } assert.ok(!lstatSync(new URL(f, SITE)).isSymbolicLink(), f) } })

@@ -1,0 +1,39 @@
+{
+  "release": "v0.2.0",
+  "date": "2026-12-31",
+  "note": "Never edited after publishing: a change is the next version.",
+  "entries": {
+    "README.md": {
+      "bytes": 2235,
+      "sha256": "1f1ffe656f2190368be4d50d40f50cfb9a3a5cee72c859112e6b2147b3d24c29"
+    },
+    "back.mjs": {
+      "bytes": 809,
+      "sha256": "92105dcc0ec8c96788633d09e39c9c3b1e65f48847ae69a8d3176cdde16459ad"
+    },
+    "look.mjs": {
+      "bytes": 1761,
+      "sha256": "dffbf0fafdda5f07eb7a9f4b229551a0dfc967fda912ea70ca9c768002f8b1b1"
+    },
+    "models.mjs": {
+      "bytes": 2811,
+      "sha256": "16f76e83a0e76c8aaa9642c29ac22e013982980913eb908333987aa4f57787d2"
+    },
+    "openrouter-api.mjs": {
+      "bytes": 482,
+      "sha256": "6f8cca9147aba070259a54adc3a4eb7c846e879c0a9d5e4afc67db6e5d06e8b9"
+    },
+    "openrouter.mjs": {
+      "bytes": 12281,
+      "sha256": "4efef6f74734e8d7c8248568475cfcb74b443236b25287107498cb94c6f2366d"
+    },
+    "pictures.mjs": {
+      "bytes": 8706,
+      "sha256": "6c10067600f2083377377ee8b187dcc039441ae8d98d7fa6fe941392a620ccfd"
+    },
+    "signin.mjs": {
+      "bytes": 3905,
+      "sha256": "160d62955fc952a693a313ea36ce8ba8763265ff3cabc5edd269eb4874fa62d0"
+    }
+  }
+}
