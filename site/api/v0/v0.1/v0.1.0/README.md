@@ -1,0 +1,22 @@
+# The API for OpenRouter, v0.1.0
+
+Modules for a web page: no server, no storage, no log, nothing from others. Unofficial: not made or endorsed by OpenRouter.
+
+```js
+import { signIn, keyInfo, offers, chat } from '/api/v0/v0.1/v0.1.0/openrouter-api.mjs'
+
+const [model] = await offers()                                   // our list, the first one is the default
+const key = await signIn({ limit: '1', ends: '1-day', label: 'My page', back: '/back/' })   // at a press; null: closed
+const info = await keyInfo({ key })                              // take no key without info.limit and info.ends
+const answer = await chat({ key, model: model.id, messages: [{ role: 'user', content: 'Hello' }],
+    more: { provider: { only: [model.at], data_collection: 'deny', zdr: true } } })
+box.textContent = answer.text                                    // text, never HTML
+```
+
+- **The page that the sign-in comes back to** loads `back.mjs`, and has an element with the id `back-says`
+- **The policy** of the page needs `connect-src https://openrouter.ai`, and nothing more for this
+- **The key** is given to your page. Keep it in memory. Any other script on the same address could read it
+- **To stop does not always stop the cost.** `answer.cost` is null when it is not known
+- **Pin this version** in a page that touches a key, and check it against `manifest.json`
+
+`openrouter.mjs`, the sign-in, the rule for the list and `look.mjs` are by cl-1.send.llm (Site__Tool__LLM a851c4d and Ask Send v0.1.3). Apache 2.0.

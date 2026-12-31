@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The API for OpenRouter</title>
+<meta name="description" content="Small modules for web pages: sign in at OpenRouter, a short list of models, ask, and what it cost. No server. Unofficial.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRouter">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://openrouter.platform.sovereignweb.site/api/">
+<meta property="og:title" content="The API for OpenRouter">
+<meta property="og:description" content="Small modules for web pages: sign in at OpenRouter, a short list of models, ask, and what it cost. No server. Unofficial.">
+<meta property="og:image" content="https://openrouter.platform.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRouter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The API for OpenRouter">
+<meta name="twitter:description" content="Small modules for web pages: sign in at OpenRouter, a short list of models, ask, and what it cost. No server. Unofficial.">
+<meta name="twitter:image" content="https://openrouter.platform.sovereignweb.site/assets/share/card-1200x630.jpg">
+<link rel="canonical" href="https://openrouter.platform.sovereignweb.site/api/">
+<link rel="stylesheet" href="/chat/chat.css">
+</head>
+<body>
+<main><h1>The API for OpenRouter</h1>
+<p>Small modules with which a web page asks a language model at OpenRouter, with a key that the person makes there. No server of ours and no storage. Unofficial: not made or endorsed by OpenRouter.</p>
+<h2>Which address to use</h2>
+<ul>
+<li><strong>A page that touches a key:</strong> one version, such as <code>/api/v0/v0.1/v0.1.0/openrouter-api.mjs</code>. Check it against the hashes in <a href="/api/v0/v0.1/v0.1.0/manifest.json">its manifest</a>. A version never changes after it is published.</li>
+<li><strong>To try something:</strong> <code>/api/latest/openrouter-api.mjs</code>. It hands on the newest version, so it can change any day. <a href="/api/latest/manifest.json">Its manifest</a> says which one it is.</li>
+</ul>
+<h2>What is in it</h2>
+<ul>
+<li><code>signIn</code>: the sign-in of OpenRouter, with a limit and an end asked for</li>
+<li><code>keyInfo</code>: the limit of a key, what is left, and when it ends</li>
+<li><code>offers</code>: our short list of models with their prices, only while their provider keeps nothing</li>
+<li><code>chat</code>: asks, streams the answer, and says what it cost</li>
+<li><code>look</code>: does a text look like a key or a password?</li>
+</ul>
+<p><a href="/api/v0/v0.1/v0.1.0/README.md">How to use v0.1.0</a> · <a href="/chat/">The chat page that is made with it</a></p></main>
+<footer><p class="small"><a href="/">Home</a></p></footer>
+</body>
+</html>
