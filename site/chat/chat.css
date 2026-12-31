@@ -9,6 +9,6 @@ button{min-height:44px;font:inherit;font-weight:600;border-radius:8px;padding:.4
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}article{border-top:1px solid var(--line);padding:.6rem 0}.asked{font-weight:600}.asked,.text{white-space:pre-wrap}.note:empty{display:none}.note{border-left:4px solid var(--act);padding-left:.7rem}main footer,body>footer{border-top:1px solid var(--line);padding-top:.6rem}
 fieldset{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0;padding:.4rem 1rem 1rem;min-width:0}legend{font-weight:600;padding:0 .3rem}
 .model{display:flex;gap:.7rem;align-items:flex-start;font-weight:400;margin:0;padding:.6rem 0;border-bottom:1px solid var(--line);cursor:pointer}.model input{width:1.3rem;min-height:1.3rem;flex:none;margin:.15rem 0 0}.model span,.model small{display:block}.model small{color:var(--low);font-size:.9rem}#pick .box{margin:0}
-#line{margin-bottom:1rem}@media (max-width:30rem){.row:has(>.plain:last-child){flex-wrap:nowrap}.row>p+.plain{flex:none;overflow-wrap:normal;border:0;padding:.4rem 0;text-decoration:underline}.row>p{flex-basis:auto}}
+#line{margin-bottom:1rem}@media (max-width:30rem){.row>p+.plain{flex:none;border:0;padding:.4rem 0;text-decoration:underline}.row>p{flex-basis:8rem}}
 h2{font-size:1.15rem;margin:1.4rem 0 .4rem}code{overflow-wrap:anywhere;font-size:.92em}
 article .fault{border-left:4px solid var(--act);padding-left:.7rem}article .fault::before{content:"! ";font-weight:700}
