@@ -2,15 +2,13 @@
  *
  * The picture stays in this page until a press on the button. Then it goes to OpenRouter and to the company that is named, and nowhere else. Before that it is drawn anew here, so that what a phone writes into a photo (the place, the camera, the day) is gone.
  * The key is in `key` and nowhere else, and goes with Disconnect or with the page. One change at a time: a second press while one is made does nothing, because each one costs. */
-import { keyInfo } from '/api/v0/v0.3/v0.3.0/openrouter.mjs'
-import { signIn, manageAt, stop as noSignIn } from '/api/v0/v0.3/v0.3.0/signin.mjs'
-import { PICTURES, changing, picture, about as kindOf } from '/api/v0/v0.3/v0.3.0/pictures.mjs'
-import { look } from '/api/v0/v0.3/v0.3.0/look.mjs'
+import { keyInfo, unfit } from '/api/v0/v0.4/v0.4.0/openrouter.mjs'
+import { signIn, manageAt, stop as noSignIn } from '/api/v0/v0.4/v0.4.0/signin.mjs'
+import { PICTURES, changing, picture, about as kindOf } from '/api/v0/v0.4/v0.4.0/pictures.mjs'
+import { look } from '/api/v0/v0.4/v0.4.0/look.mjs'
 const LIMIT = '2', ENDS = '1-day', LARGE = 40 * 1024 * 1024, SIDE = 2048, $ = id => document.getElementById(id)          // dollars; how long the key lives; bytes that we open; the longer side in pixels of what is sent
 const el = (tag, set = {}, ...inside) => { const e = Object.assign(document.createElement(tag), set); e.append(...inside); return e }, p = (text, className = '') => el('p', { className, textContent: text }), button = (text, onclick, className = 'plain') => el('button', { type: 'button', textContent: text, onclick, className }), away = (text, href) => el('a', { textContent: text, href, target: '_blank', rel: 'noopener noreferrer' })
 const cents = usd => usd < 0.01 ? 'less than 1 cent' : usd < 1 ? `${Math.round(usd * 100)} cent${Math.round(usd * 100) === 1 ? '' : 's'}` : `$${usd.toFixed(2)}`
-/* Google's models by Google Cloud alone. The terms of its other route, Google AI Studio, say "not for consumer use" (Issues__Send, #1157). The list is in a version of our API that is out, and that never changes: so the page takes the route out. */
-for (const m of PICTURES) m.at = m.at.filter(a => a !== 'google-ai-studio')
 const WHY = { 'openai/gpt-5.4-image-2': 'Slower and dearer. In our comparison the only one that changed a drawing and left the rest alone.' }, SEEN = 'for a new picture. Yours goes along, and that can cost a little more. The real cost stands under the result'
 const EXAMPLES = ['Make the sky blue, with a few white clouds.', 'Take away what stands in the background, and make it plain and light.', 'Make it look like a watercolour painting.', 'Make it brighter and warmer, as in the evening sun.'], SHORT = ['Blue sky', 'Plain background', 'Watercolour', 'Evening sun']
 const FAULTS = { key: 'OpenRouter does not accept the key any more. It may have ended. Press again to sign in.', refused: 'This was refused, by OpenRouter or by the model. It can be about what the picture shows, or what you asked for.', request: 'OpenRouter could not take this for this model. Try another model.', rate: 'Too many pictures just now. Wait a little, and try again.', late: 'No picture came in time. It may still cost something.', down: 'The model did not work just now. Try again, or another model.', network: 'OpenRouter could not be reached.', cut: 'The connection broke before the picture was whole. It may still cost something.', answer: 'What came is no picture that this page can show. It may still cost something.' }
@@ -42,8 +40,8 @@ function use(blob, name) {
 /** Signs in, at a press. true when there is a key that has a limit and an end. */
 async function enter() {
     tell('Waiting for the window of OpenRouter…'); const got = await signIn({ limit: LIMIT, ends: ENDS, label: 'Change a picture', back: '/chat/back/' }); if (!got) { tell('You are not signed in, and nothing was sent. Your picture is still here.'); return false }
-    const at = await manageAt(got); let i = null; try { i = await keyInfo({ key: got }) } catch { /* below */ } const ends = Date.parse(i?.ends)
-    if (!(i?.limit > 0) || !(ends > Date.now())) { tell(i ? 'This page takes only a key that has a limit and an end. Press again, and leave both as they are.' : 'OpenRouter made a key, but did not say what limit it has. So this page did not take it.', away('End that key at OpenRouter', at)); return false }
+    const at = await manageAt(got); let i = null; try { i = await keyInfo({ key: got }) } catch { /* below */ } const ends = Date.parse(i?.ends), no = unfit(i)
+    if (no) { tell(no === 'use' ? 'This key is not made for asking models alone, so this page did not take it.' : i ? 'This page takes only a key that has a limit and an end. Press again, and leave both as they are.' : 'OpenRouter made a key, but did not say what limit it has. So this page did not take it.', away('End that key at OpenRouter', at)); return false }
     key = got; info = { ...i, ends }; manage = at; spent = 0; unsure = false; tell(''); return true
 }
 async function make() {

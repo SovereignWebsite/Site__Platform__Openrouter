@@ -3,7 +3,7 @@ import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { PICTURES, changing, picture, about } from '../site/api/v0/v0.3/v0.3.0/pictures.mjs'
+import { PICTURES, changing, picture, about } from '../site/api/v0/v0.4/v0.4.0/pictures.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
 /** Waits until fn is true in the page. Not page.waitForFunction: in the Playwright of the pipeline it needs eval, which the policy of our pages refuses. */
 const until = async (page, fn, arg) => { for (const end = Date.now() + 10000; ;) { if (await page.evaluate(fn, arg)) return; if (Date.now() > end) throw new Error('waited 10 seconds for: ' + fn); await page.waitForTimeout(50) } }
@@ -19,7 +19,7 @@ async function open({ info = { limit: 2, limit_remaining: 2, expires_at: day() }
         if (u.origin === 'https://other.example') return r.fulfill({ contentType: 'text/html', body: `<iframe src="${HERE}/pictures/change/" width=800 height=600></iframe>` })
         asked.push({ url: u.href, headers: q.headers(), body: q.postDataJSON?.() ?? null })
         if (u.pathname === '/auth') return r.fulfill({ contentType: 'text/html', body: auth === 'yes' ? `<script>location.replace('${u.searchParams.get('callback_url')}?code=abcd1234&state=${encodeURIComponent(u.searchParams.get('state'))}')</script>` : '<script>close()</script>' })
-        if (u.pathname === '/api/v1/auth/keys') return r.fulfill({ headers: cors, json: { key: KEY } }); if (u.pathname === '/api/v1/key') return r.fulfill({ headers: cors, json: { data: info } })
+        if (u.pathname === '/api/v1/auth/keys') return r.fulfill({ headers: cors, json: { key: KEY } }); if (u.pathname === '/api/v1/key') return r.fulfill({ headers: cors, json: { data: { is_management_key: false, is_provisioning_key: false, limit_reset: null, ...info } } })
         if (u.pathname === '/api/v1/images') { const n = asked.filter(a => a.url.endsWith('/images')).length, x = answers[Math.min(n, answers.length) - 1]; if (x === 'wait') return held.push(r); if (typeof x === 'number') return r.fulfill({ status: x, headers: cors, json: { error: { code: x, message: `no ${KEY}` } } }); return r.fulfill({ headers: cors, json: x }) }
         return r.abort()
     })
@@ -56,7 +56,7 @@ test('one press, one change: a second press asks for nothing, the button stops i
     await v.page.locator('#words').press('Control+Enter'); await v.page.waitForTimeout(150); assert.equal(v.drawn().length, 1); await v.go.click(); await v.says('You stopped this'); assert.ok(await v.page.locator('#given img').isVisible()); await v.end()
 })
 test('a refused picture, a used limit, a key without a limit, a closed window and a frame are each said, and the picture is still there', async () => {
-    for (const [o, t] of [[{ answers: [403] }, 'what the picture shows'], [{ answers: [402] }, 'not enough credit'], [{ info: { limit: null, limit_remaining: null, expires_at: day() } }, 'only a key that has a limit and an end']]) { const v = await open(o); await give(v, await photo(v)); await v.go.waitFor(); await v.write('x y'); await v.go.click(); await v.says(t); assert.ok(await v.page.locator('#given img').isVisible()); if (o.info) assert.equal(v.drawn().length, 0); await v.end() }
+    for (const [o, t] of [[{ answers: [403] }, 'what the picture shows'], [{ answers: [402] }, 'not enough credit'], [{ info: { limit: null, limit_remaining: null, expires_at: day() } }, 'only a key that has a limit and an end'], [{ info: { limit: 2, limit_remaining: 2, expires_at: day(), is_management_key: true } }, 'not made for asking models alone']]) { const v = await open(o); await give(v, await photo(v)); await v.go.waitFor(); await v.write('x y'); await v.go.click(); await v.says(t); assert.ok(await v.page.locator('#given img').isVisible()); if (o.info) assert.equal(v.drawn().length, 0); await v.end() }
     const v = await open({ framed: true }); await v.page.frameLocator('iframe').getByText('This page works only in a tab of its own.').waitFor(); await v.end()
 })
 test('on a phone, light and dark, with large text and a wide font: no sideways scroll', async () => {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* release.mjs: the versions of the API, as folders that are never edited after they are published. After tools/release.py of api.send.sgit.ai, by cl-1.send.dev.
  *   node tools/release.mjs cut v0.1.0    writes site/api/v0/v0.1/v0.1.0/manifest.json (SHA-256 of each file), site/api/latest/ and site/api/releases.json
+ * A version may have folders. Before a release: npm test
  * latest/ has no copies: each file is one line that hands on the module of the newest version, so that a page never mixes two. tests/gate.test.mjs checks all of it. */
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -19,8 +20,10 @@ export function latest() {
     return out
 }
 export const list = () => JSON.stringify({ current: versions()[0], releases: versions().map(v => ({ release: v, base: `/api/${at(v)}/` })) }, null, 2) + '\n'
+/** Writes latest/, with its folders, and releases.json. */
+export function publish() { for (const [f, t] of Object.entries(latest())) { const to = new URL(`latest/${f}`, API); mkdirSync(new URL('./', to), { recursive: true }); writeFileSync(to, t) } writeFileSync(new URL('releases.json', API), list()) }
 if (process.argv[1] === new URL(import.meta.url).pathname) {
     const [, , what, v] = process.argv; if (what !== 'cut' || !versions().includes(v)) { console.error('node tools/release.mjs cut v0.1.0'); process.exit(1) }
     const file = new URL(`${at(v)}/manifest.json`, API); if (existsSync(file) && !process.argv.includes('--again')) { console.error(`${v} is cut already. A change is the next version. (--again: only before it was ever published)`); process.exit(1) }
-    writeFileSync(file, JSON.stringify(manifest(v, new Date().toISOString().slice(0, 10)), null, 2) + '\n'); rmSync(new URL('latest/', API), { recursive: true, force: true }); mkdirSync(new URL('latest/', API)); for (const [f, t] of Object.entries(latest())) writeFileSync(new URL(`latest/${f}`, API), t); writeFileSync(new URL('releases.json', API), list()); console.log(`cut ${v}`)
+    writeFileSync(file, JSON.stringify(manifest(v, new Date().toISOString().slice(0, 10)), null, 2) + '\n'); rmSync(new URL('latest/', API), { recursive: true, force: true }); mkdirSync(new URL('latest/', API)); publish(); console.log(`cut ${v}`)
 }

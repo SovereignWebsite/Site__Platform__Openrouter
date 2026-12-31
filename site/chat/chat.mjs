@@ -2,10 +2,10 @@
  *
  * The key is in `key` below and nowhere else: not in an element, an address, a storage or a log. It goes with Disconnect, and with the page.
  * What a model writes, and the names in the lists, are shown with textContent alone. */
-import { chat, keyInfo } from '/api/v0/v0.1/v0.1.0/openrouter.mjs'
-import { signIn, manageAt, stop as noSignIn } from '/api/v0/v0.1/v0.1.0/signin.mjs'
-import { offers } from '/api/v0/v0.1/v0.1.0/models.mjs'
-import { look } from '/api/v0/v0.1/v0.1.0/look.mjs'
+import { chat, keyInfo, unfit } from '/api/v0/v0.4/v0.4.0/openrouter.mjs'
+import { signIn, manageAt, stop as noSignIn } from '/api/v0/v0.4/v0.4.0/signin.mjs'
+import { offers } from '/api/v0/v0.4/v0.4.0/models.mjs'
+import { look } from '/api/v0/v0.4/v0.4.0/look.mjs'
 const LIMIT = '1', ENDS = '1-day', LONG = 4000, OLD = 10 * 60e3          // dollars; how long the key lives; the most tokens of an answer; after so long the list is read again
 const el = (tag, set = {}, ...inside) => { const e = Object.assign(document.createElement(tag), set); e.append(...inside); return e }, p = (text, className = '') => el('p', { className, textContent: text }), button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className })
 const away = (text, href) => el('a', { textContent: text, href, target: '_blank', rel: 'noopener noreferrer' }), money = usd => `$${usd >= 0.1 ? usd.toFixed(2) : usd.toFixed(4)}`, million = usd => `$${(Math.round(usd * 1e9) / 1e3).toFixed(3).replace(/0$/, '')}`
@@ -38,8 +38,8 @@ async function enter(e) {
     try {
         const got = await signIn({ limit: LIMIT, ends: ENDS, label: 'Chat page', back: '/chat/back/' }); if (!got) return tell('Not signed in. The window was closed.')
         manage = await manageAt(got); let i; try { i = await keyInfo({ key: got }) } catch (x) { drawDoor([el('div', { className: 'box' }, p('OpenRouter made a key, but did not say what limit it has. So this page did not take it.'), el('p', {}, away('Look at the key at OpenRouter', manage)))]); return tell(says(x)) }
-        const ends = Date.parse(i?.ends)
-        if (!(i?.limit > 0) || !(ends > Date.now())) { drawDoor([el('div', { className: 'box' }, p(`This key has no ${!(i?.limit > 0) ? 'limit' : 'end that lies ahead'}, so this page did not take it. Sign in again, and leave the limit and the end as they are.`), el('p', {}, away('End that key at OpenRouter', manage)))]); return tell('') }
+        const ends = Date.parse(i?.ends), no = unfit(i)
+        if (no) { drawDoor([el('div', { className: 'box' }, p(no === 'use' ? 'This key is not made for asking models alone, so this page did not take it.' : `This key has no ${no === 'end' ? 'end that lies ahead' : 'limit'}, so this page did not take it. Sign in again, and leave the limit and the end as they are.`), el('p', {}, away('End that key at OpenRouter', manage)))]); return tell('') }
         key = got; info = { ...i, ends }; spent = 0; unsure = false; tell(''); drawDoor(); drawFoot(); foot.querySelector('textarea')?.focus()
     } catch (x) { tell(x?.message === 'The browser did not open the window' ? 'The browser did not open the window. Allow windows for this page, and press again.' : says(x)) } finally { b.disabled = false }
 }

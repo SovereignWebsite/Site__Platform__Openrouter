@@ -3,7 +3,7 @@ import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { PICTURES, KINDS, SHAPES, wording, picture, about } from '../site/api/v0/v0.2/v0.2.0/pictures.mjs'
+import { PICTURES, KINDS, SHAPES, wording, picture, about } from '../site/api/v0/v0.4/v0.4.0/pictures.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
 /** Waits until fn is true in the page. Not page.waitForFunction: in the Playwright of the pipeline it needs eval, which the policy of our pages refuses. */
 const until = async (page, fn, arg) => { for (const end = Date.now() + 10000; ;) { if (await page.evaluate(fn, arg)) return; if (Date.now() > end) throw new Error('waited 10 seconds for: ' + fn); await page.waitForTimeout(50) } }
@@ -19,7 +19,7 @@ async function open({ info = { limit: 2, limit_remaining: 2, expires_at: day() }
         if (u.origin === 'https://other.example') return r.fulfill({ contentType: 'text/html', body: `<iframe src="${HERE}/pictures/" width=800 height=600></iframe>` })
         asked.push({ url: u.href, headers: q.headers(), body: q.postDataJSON?.() ?? null })
         if (u.pathname === '/auth') return r.fulfill({ contentType: 'text/html', body: auth === 'yes' ? `<script>location.replace('${u.searchParams.get('callback_url')}?code=abcd1234&state=${encodeURIComponent(u.searchParams.get('state'))}')</script>` : '<script>close()</script>' })
-        if (u.pathname === '/api/v1/auth/keys') return r.fulfill({ headers: cors, json: { key: KEY } }); if (u.pathname === '/api/v1/key') return r.fulfill({ headers: cors, json: { data: info } })
+        if (u.pathname === '/api/v1/auth/keys') return r.fulfill({ headers: cors, json: { key: KEY } }); if (u.pathname === '/api/v1/key') return r.fulfill({ headers: cors, json: { data: { is_management_key: false, is_provisioning_key: false, limit_reset: null, ...info } } })
         if (u.pathname === '/api/v1/images') { const n = asked.filter(a => a.url.endsWith('/images')).length, x = answers[Math.min(n, answers.length) - 1]; if (x === 'wait') return held.push(r); if (typeof x === 'number') return r.fulfill({ status: x, headers: cors, json: { error: { code: x, message: `no ${KEY}` } } }); return r.fulfill({ headers: cors, json: x }) }
         return r.abort()
     })
@@ -69,6 +69,7 @@ test('faults are said, nothing is asked twice, and the words stay', async () => 
 })
 test('no key without a limit and an end, none after a closed window, and nothing in a frame', async () => {
     for (const info of [{ limit: null, expires_at: day() }, { limit: 2, expires_at: null }]) { const v = await open({ info }); await v.write('A fox'); await v.go.click(); await v.says('only a key that has a limit and an end'); assert.equal(v.drawn().length, 0); await v.end() }
+    { const v = await open({ info: { limit: 2, expires_at: day(), is_management_key: true } }); await v.write('A fox'); await v.go.click(); await v.says('not made for asking models alone'); assert.equal(v.drawn().length, 0); await v.end() }
     const c = await open({ auth: 'closed' }); await c.write('A fox'); await c.go.click(); await c.says('nothing was made. Your words are still here'); assert.equal(c.drawn().length, 0); await c.end(); const f = await open({ framed: true }); await f.page.frameLocator('iframe').getByRole('link', { name: 'Open it in a tab' }).waitFor(); assert.equal(await f.page.frameLocator('iframe').locator('button, textarea').count(), 0); await f.end()
 })
 test('what we would count is a word of a list, and never what somebody wrote; today nothing is sent', async () => {
